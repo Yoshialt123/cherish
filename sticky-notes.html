@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff0f6">
+<title>Little Reminders ♡</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --pink: #f5a9c5;
+    --dark-pink: #d978a0;
+    --cream: #fff8f1;
+    --ink: #705b62;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 20%, #ffe4ee 0, transparent 30%),
+        radial-gradient(circle at 85% 80%, #e8e9ff 0, transparent 30%),
+        #fff7f7;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND DECORATIONS */
+
+.decoration {
+    position: fixed;
+    pointer-events: none;
+    opacity: .55;
+    z-index: 0;
+    animation: float 5s ease-in-out infinite;
+}
+
+.decoration.one {
+    top: 12%;
+    left: 5%;
+    font-size: 25px;
+}
+
+.decoration.two {
+    top: 35%;
+    right: 5%;
+    font-size: 30px;
+    animation-delay: 1s;
+}
+
+.decoration.three {
+    bottom: 10%;
+    left: 8%;
+    font-size: 28px;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(7deg);
+    }
+}
+
+/* HEADER */
+
+header {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 42px 20px 25px;
+}
+
+.back {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    text-decoration: none;
+    color: #bd7895;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    padding: 10px 17px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px #d99ab31c;
+    transition: .25s;
+}
+
+.back:hover {
+    transform: translateY(-3px);
+    background: #fff0f6;
+}
+
+.eyebrow {
+    color: #d58ba8;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 7vw, 52px);
+    font-weight: 500;
+    color: #b96e8d;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #a88b96;
+    margin-top: 9px;
+}
+
+.header-heart {
+    color: #e99ab7;
+}
+
+/* BOARD */
+
+.board-wrapper {
+    position: relative;
+    z-index: 1;
+    width: min(1100px, 94%);
+    margin: 15px auto 55px;
+    padding: 15px;
+}
+
+.corkboard {
+    position: relative;
+    min-height: 430px;
+    padding: 45px 35px 55px;
+    border: 10px solid #d9a77e;
+    border-radius: 9px;
+    background-color: #b98259;
+    background-image:
+        radial-gradient(ellipse at 20% 30%, #d5a77e 0 1px, transparent 2px),
+        radial-gradient(ellipse at 70% 60%, #8d5c3c 0 1px, transparent 2px),
+        radial-gradient(ellipse at 40% 80%, #e0b28c 0 1px, transparent 2px),
+        radial-gradient(ellipse at 85% 15%, #8e5d40 0 1px, transparent 2px),
+        repeating-linear-gradient(
+            35deg,
+            rgba(255,255,255,.025) 0px,
+            rgba(255,255,255,.025) 2px,
+            transparent 2px,
+            transparent 6px
+        ),
+        linear-gradient(135deg, #bd8963, #a87550);
+    box-shadow:
+        0 15px 35px #8c5d4730,
+        inset 0 0 18px #74482e40;
+    overflow: hidden;
+}
+
+.board-label {
+    width: fit-content;
+    margin: 0 auto 35px;
+    padding: 10px 23px;
+    background: #fff5df;
+    color: #98775d;
+    font-family: 'Kalam', cursive;
+    font-size: 17px;
+    transform: rotate(-1deg);
+    box-shadow: 2px 4px 8px #633d2c35;
+    position: relative;
+}
+
+.board-label::before,
+.board-label::after {
+    content: '✿';
+    color: #e5a1b6;
+    margin: 0 10px;
+}
+
+/* NOTES GRID */
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 42px 30px;
+    align-items: start;
+}
+
+/* STICKY NOTES */
+
+.note {
+    position: relative;
+    min-height: 205px;
+    padding: 30px 22px 23px;
+    color: #71616a;
+    box-shadow: 3px 8px 13px #533a2b35;
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+    animation: appear .6s ease both;
+    transform: rotate(var(--rotation));
+    overflow-wrap: anywhere;
+}
+
+.note:hover {
+    transform: translateY(-9px) rotate(0deg) scale(1.035);
+    box-shadow: 5px 15px 20px #533a2b45;
+    z-index: 5;
+}
+
+.note.pink {
+    background: #ffd7e5;
+}
+
+.note.blue {
+    background: #d5eaff;
+}
+
+.note.yellow {
+    background: #fff0b9;
+}
+
+.note.lavender {
+    background: #e8ddff;
+}
+
+.note.mint {
+    background: #d8f2dc;
+}
+
+.note.peach {
+    background: #ffdfca;
+}
+
+.note::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .12;
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(100,70,70,.12) 4px
+    );
+}
+
+/* PINS */
+
+.pin {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #ef9bb7 35%, #c95e84 80%);
+    box-shadow: 1px 3px 5px #51382c70;
+    z-index: 3;
+}
+
+.note.blue .pin {
+    background: radial-gradient(circle at 35% 30%, #fff, #91c7ed 40%, #4d8dbb);
+}
+
+.note.yellow .pin {
+    background: radial-gradient(circle at 35% 30%, #fff, #f6d477 40%, #d2a43e);
+}
+
+.note.lavender .pin {
+    background: radial-gradient(circle at 35% 30%, #fff, #c5a8f1 40%, #8965bd);
+}
+
+.note.mint .pin {
+    background: radial-gradient(circle at 35% 30%, #fff, #a7dfb2 40%, #65a879);
+}
+
+.note.peach .pin {
+    background: radial-gradient(circle at 35% 30%, #fff, #f5b28e 40%, #d47d55);
+}
+
+/* TAPE */
+
+.tape {
+    position: absolute;
+    width: 65px;
+    height: 20px;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-4deg);
+    background: #ffffff85;
+    z-index: 2;
+    box-shadow: 0 2px 4px #00000010;
+}
+
+.note:nth-child(even) .tape {
+    transform: translateX(-50%) rotate(5deg);
+    background: #f5c6d7b8;
+}
+
+/* NOTE TEXT */
+
+.note-title {
+    font-family: 'Kalam', cursive;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 12px;
+    color: #765b68;
+    position: relative;
+    z-index: 1;
+}
+
+.note-content {
+    font-family: 'Kalam', cursive;
+    font-size: 16px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #796a70;
+    position: relative;
+    z-index: 1;
+}
+
+.note-date {
+    font-size: 10px;
+    color: #a58c95;
+    margin-top: 18px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: .5px;
+    position: relative;
+    z-index: 1;
+}
+
+.note-flower {
+    position: absolute;
+    bottom: 9px;
+    right: 12px;
+    font-size: 18px;
+    opacity: .65;
+    z-index: 1;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 15px;
+    color: #fff3e9;
+}
+
+.empty-state .big-flower {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.empty-state h2 {
+    font-family: 'Kalam', cursive;
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.empty-state p {
+    font-size: 12px;
+    margin-top: 8px;
+    opacity: .85;
+}
+
+/* LOADING */
+
+.loading {
+    grid-column: 1 / -1;
+    color: #fff5ed;
+    text-align: center;
+    padding: 65px 10px;
+    font-family: 'Kalam', cursive;
+    font-size: 21px;
+}
+
+.loading span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 12px;
+    animation: float 1.5s infinite;
+}
+
+/* INFINITE SCROLL */
+
+.load-sentinel {
+    width: 100%;
+    text-align: center;
+    padding: 35px 10px 15px;
+    color: #fff2e7;
+    font-family: 'Kalam', cursive;
+    font-size: 17px;
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: 1;
+}
+
+.load-sentinel span {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.load-sentinel button {
+    margin-top: 10px;
+    padding: 8px 17px;
+    border: none;
+    border-radius: 20px;
+    background: #fff0f6;
+    color: #bd7895;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* REFRESH */
+
+.refresh {
+    display: block;
+    margin: 28px auto 0;
+    border: 1px solid #e8bfd0;
+    background: #fff;
+    color: #bd7895;
+    padding: 11px 21px;
+    border-radius: 30px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.refresh:hover {
+    background: #fff0f6;
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+
+footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 0 20px 35px;
+    color: #b18d9d;
+    font-size: 12px;
+}
+
+footer span {
+    color: #e59bb7;
+}
+
+/* ANIMATIONS */
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(18px) rotate(var(--rotation));
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rotation));
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 760px) {
+    header {
+        padding-top: 85px;
+    }
+
+    .back {
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
+    .back:hover {
+        transform: translateX(-50%) translateY(-3px);
+    }
+
+    .board-wrapper {
+        width: 96%;
+        padding: 5px;
+    }
+
+    .corkboard {
+        padding: 35px 18px 40px;
+        border-width: 7px;
+    }
+
+    .notes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 35px 18px;
+    }
+
+    .note {
+        min-height: 190px;
+        padding: 27px 15px 20px;
+    }
+
+    .note-title {
+        font-size: 19px;
+    }
+
+    .note-content {
+        font-size: 15px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 420px) {
+    .notes-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 0 12px;
+    }
+
+    .note {
+        min-height: 175px;
+        width: 100%;
+    }
+
+    .board-label {
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="decoration one">♡</div>
+<div class="decoration two">✿</div>
+<div class="decoration three">୨୧</div>
+
+<header>
+    <a href="index.html" class="back">← Back to the garden</a>
+
+    <div class="eyebrow">A little corner of happiness</div>
+
+    <h1>
+        Little Reminders
+        <span class="header-heart">♡</span>
+    </h1>
+
+    <p class="subtitle">
+        Little thoughts, little memories, and little things worth keeping.
+    </p>
+</header>
+
+<main class="board-wrapper">
+
+    <section class="corkboard">
+
+        <div class="board-label">
+            A little something for you
+        </div>
+
+        <div class="notes-grid" id="notesGrid">
+            <div class="loading">
+                <span>🌷</span>
+                Gathering your little notes...
+            </div>
+        </div>
+
+        <div id="loadSentinel" class="load-sentinel">
+            <span>♡</span>
+            Gathering more little memories...
+        </div>
+
+    </section>
+
+    <button class="refresh" onclick="loadNotes()">
+        ↻ Refresh little notes
+    </button>
+
+</main>
+
+<footer>
+    Made with a little love <span>♡</span> just for you
+</footer>
+
+<script>
+
+/* ==========================================
+   SUPABASE CONNECTION
+========================================== */
+
+const SUPABASE_URL = "https://jeakihgmptjymojjmcka.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_GAY0mRoneARwI6RcRKT2lg_PtEiItCZ";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+/* ==========================================
+   SETTINGS
+========================================== */
+
+const PAGE_SIZE = 20;
+
+const colors = [
+    "pink",
+    "blue",
+    "yellow",
+    "lavender",
+    "mint",
+    "peach"
+];
+
+const flowers = [
+    "♡",
+    "✿",
+    "🌷",
+    "୨୧",
+    "✧",
+    "♥"
+];
+
+const rotations = [
+    -2,
+    1.8,
+    -1.2,
+    2.2,
+    -2.5,
+    1.3
+];
+
+
+/* ==========================================
+   PAGINATION STATE
+========================================== */
+
+let currentOffset = 0;
+let isLoading = false;
+let hasMore = true;
+let observer = null;
+
+
+/* ==========================================
+   ELEMENTS
+========================================== */
+
+const grid = document.getElementById("notesGrid");
+
+const sentinel = document.getElementById("loadSentinel");
+
+
+/* ==========================================
+   ESCAPE HTML
+========================================== */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+
+    });
+
+}
+
+
+/* ==========================================
+   FORMAT DATE
+========================================== */
+
+function formatDate(date) {
+
+    if (!date) return "";
+
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) return "";
+
+    return parsed.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+
+}
+
+
+/* ==========================================
+   CREATE STICKY NOTE
+========================================== */
+
+function createNote(note, index) {
+
+    const color = colors[index % colors.length];
+
+    const rotation = rotations[index % rotations.length];
+
+    const flower = flowers[index % flowers.length];
+
+    return `
+
+        <article
+            class="note ${color}"
+            style="
+                --rotation: ${rotation}deg;
+                animation-delay: ${Math.min(index * 0.025, 0.4)}s;
+            "
+        >
+
+            <div class="pin"></div>
+
+            <div class="tape"></div>
+
+            <h2 class="note-title">
+                ${escapeHTML(note.title || "A little reminder ♡")}
+            </h2>
+
+            <p class="note-content">${escapeHTML(note.content || "")}</p>
+
+            <div class="note-date">
+                ${escapeHTML(formatDate(note.created_at))}
+            </div>
+
+            <div class="note-flower">
+                ${flower}
+            </div>
+
+        </article>
+
+    `;
+
+}
+
+
+/* ==========================================
+   UPDATE LOADING INDICATOR
+========================================== */
+
+function updateSentinel() {
+
+    if (isLoading) {
+
+        sentinel.innerHTML = `
+            <span>🌷</span>
+            Gathering more little memories...
+        `;
+
+    } else if (!hasMore) {
+
+        sentinel.innerHTML = `
+            <span>♡</span>
+            You've reached the end of this little garden.
+        `;
+
+    } else {
+
+        sentinel.innerHTML = `
+            <span>✿</span>
+            Keep scrolling for more little notes...
+        `;
+
+    }
+
+}
+
+
+/* ==========================================
+   LOAD NEXT BATCH
+========================================== */
+
+async function loadNextBatch() {
+
+    if (isLoading || !hasMore) return;
+
+    isLoading = true;
+
+    updateSentinel();
+
+    try {
+
+        const { data, error } = await client
+
+            .from("sticky_notes")
+
+            .select("id,title,content,created_at")
+
+            .eq("is_published", true)
+
+            .order("created_at", { ascending: false })
+
+            .order("id", { ascending: false })
+
+            .range(
+                currentOffset,
+                currentOffset + PAGE_SIZE - 1
+            );
+
+
+        if (error) throw error;
+
+
+        if (!data || data.length === 0) {
+
+            hasMore = false;
+
+            if (currentOffset === 0) {
+
+                grid.innerHTML = `
+
+                    <div class="empty-state">
+
+                        <div class="big-flower">
+                            🌷
+                        </div>
+
+                        <h2>
+                            No little notes just yet...
+                        </h2>
+
+                        <p>
+                            Maybe something lovely will appear here soon ♡
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+            return;
+
+        }
+
+
+        const html = data.map((note, index) => {
+
+            return createNote(note, currentOffset + index);
+
+        }).join("");
+
+
+        grid.insertAdjacentHTML("beforeend", html);
+
+
+        currentOffset += data.length;
+
+
+        hasMore = data.length === PAGE_SIZE;
+
+
+    } catch (error) {
+
+        console.error("Error loading sticky notes:", error);
+
+        sentinel.innerHTML = `
+
+            <span>🥺</span>
+
+            Couldn't load more notes.
+
+            <br>
+
+            <button onclick="loadNextBatch()">
+                Try again ♡
+            </button>
+
+        `;
+
+    } finally {
+
+        isLoading = false;
+
+        updateSentinel();
+
+    }
+
+}
+
+
+/* ==========================================
+   INFINITE SCROLL
+========================================== */
+
+function setupInfiniteScroll() {
+
+    if (observer) {
+
+        observer.disconnect();
+
+    }
+
+    observer = new IntersectionObserver(
+
+        (entries) => {
+
+            if (entries[0].isIntersecting) {
+
+                loadNextBatch();
+
+            }
+
+        },
+
+        {
+            root: null,
+            rootMargin: "350px",
+            threshold: 0
+        }
+
+    );
+
+    observer.observe(sentinel);
+
+}
+
+
+/* ==========================================
+   REFRESH NOTES
+========================================== */
+
+async function loadNotes() {
+
+    currentOffset = 0;
+
+    isLoading = false;
+
+    hasMore = true;
+
+
+    grid.innerHTML = `
+
+        <div class="loading">
+
+            <span>🌷</span>
+
+            Gathering your little notes...
+
+        </div>
+
+    `;
+
+
+    setupInfiniteScroll();
+
+    await loadNextBatch();
+
+}
+
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+setupInfiniteScroll();
+
+loadNextBatch();
+
+</script>
+
+</body>
+</html>
