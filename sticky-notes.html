@@ -4,21 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff0f6">
-<title>Daily Words ♡</title>
+<meta name="theme-color" content="#b98259">
+<title>Little Words ♡</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@300;400;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-    --pink: #f5a9c5;
-    --dark-pink: #d978a0;
-    --cream: #fff8f1;
     --ink: #705b62;
+    --pink: #ffd7e5;
 }
 
 * {
@@ -33,121 +31,53 @@ body {
         radial-gradient(circle at 15% 20%, #ffe4ee 0, transparent 30%),
         radial-gradient(circle at 85% 80%, #e8e9ff 0, transparent 30%),
         #fff7f7;
-    color: var(--ink);
     font-family: 'DM Sans', sans-serif;
     overflow-x: hidden;
 }
 
-/* DECORATIONS */
-
-.decoration {
-    position: fixed;
-    pointer-events: none;
-    opacity: .55;
-    z-index: 0;
-    animation: float 5s ease-in-out infinite;
-}
-
-.decoration.one {
-    top: 12%;
-    left: 5%;
-    font-size: 25px;
-}
-
-.decoration.two {
-    top: 35%;
-    right: 5%;
-    font-size: 30px;
-    animation-delay: 1s;
-}
-
-.decoration.three {
-    bottom: 10%;
-    left: 8%;
-    font-size: 28px;
-    animation-delay: 2s;
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0) rotate(-5deg);
-    }
-    50% {
-        transform: translateY(-12px) rotate(7deg);
-    }
-}
-
-/* HEADER */
-
-header {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 42px 20px 25px;
-}
+/* BACK BUTTON */
 
 .back {
-    position: absolute;
-    top: 25px;
-    left: 25px;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 20;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
     text-decoration: none;
     color: #bd7895;
-    font-size: 13px;
-    font-weight: 600;
-    background: #fff;
-    padding: 10px 17px;
-    border-radius: 30px;
-    box-shadow: 0 4px 15px #d99ab31c;
-    transition: .25s;
+    font-size: 21px;
+    background: #ffffffdd;
+    border: 1px solid #f5dce7;
+    border-radius: 50%;
+    box-shadow: 0 4px 15px #9c62751c;
+    transition: .3s;
 }
 
 .back:hover {
-    transform: translateY(-3px);
-    background: #fff0f6;
-}
-
-.eyebrow {
-    color: #d58ba8;
-    font-size: 10px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    font-weight: 700;
-    margin-bottom: 10px;
-}
-
-h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(34px, 7vw, 52px);
-    font-weight: 500;
-    color: #b96e8d;
-}
-
-.subtitle {
-    font-size: 13px;
-    color: #a88b96;
-    margin-top: 9px;
-}
-
-.header-heart {
-    color: #e99ab7;
+    transform: translateX(-4px);
+    background: white;
 }
 
 /* BOARD */
 
 .board-wrapper {
     position: relative;
-    z-index: 1;
-    width: min(1100px, 94%);
-    margin: 15px auto 55px;
-    padding: 15px;
+    width: min(1200px, 96%);
+    margin: 35px auto;
+    padding: 12px;
+    perspective: 1400px;
 }
 
 .corkboard {
     position: relative;
-    min-height: 430px;
-    padding: 45px 35px 55px;
-    border: 10px solid #d9a77e;
-    border-radius: 9px;
+    min-height: calc(100vh - 70px);
+    padding: 65px 48px;
+    border: 12px solid #d9a77e;
+    border-radius: 10px;
+
     background-color: #b98259;
     background-image:
         radial-gradient(ellipse at 20% 30%, #d5a77e 0 1px, transparent 2px),
@@ -164,83 +94,87 @@ h1 {
         linear-gradient(135deg, #bd8963, #a87550);
 
     box-shadow:
-        0 15px 35px #8c5d4730,
-        inset 0 0 18px #74482e40;
+        0 20px 45px #8c5d4740,
+        inset 0 0 22px #74482e55;
 
-    overflow: hidden;
+    transition: filter .45s ease;
 }
 
-.board-label {
-    width: fit-content;
-    margin: 0 auto 35px;
-    padding: 10px 23px;
-    background: #fff5df;
-    color: #98775d;
-    font-family: 'Kalam', cursive;
-    font-size: 17px;
-    transform: rotate(-1deg);
-    box-shadow: 2px 4px 8px #633d2c35;
-}
+/* BOARD TEXTURE */
 
-.board-label::before,
-.board-label::after {
-    content: '✿';
-    color: #e5a1b6;
-    margin: 0 10px;
+.corkboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .18;
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 8px,
+            #5e3825 9px,
+            transparent 10px
+        );
 }
 
 /* NOTES GRID */
 
 .notes-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 42px 30px;
+    gap: 48px 38px;
     align-items: start;
 }
 
 /* STICKY NOTES */
 
 .note {
+    --rotation: 0deg;
+
     position: relative;
-    min-height: 205px;
-    padding: 30px 22px 25px;
+    min-height: 215px;
+    padding: 31px 23px 28px;
+
     color: #71616a;
+    cursor: pointer;
+
     box-shadow: 3px 8px 13px #533a2b35;
-    transition: transform .3s ease, box-shadow .3s ease;
-    animation: appear .6s ease both;
+
     transform: rotate(var(--rotation));
+    transform-origin: center center;
+
+    transition:
+        transform .38s cubic-bezier(.2,.8,.2,1),
+        box-shadow .38s ease,
+        filter .3s ease;
+
+    animation: paperAppear .65s cubic-bezier(.2,.8,.2,1) both;
+
     overflow-wrap: anywhere;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .note:hover {
-    transform: translateY(-9px) rotate(0deg) scale(1.035);
-    box-shadow: 5px 15px 20px #533a2b45;
+    transform: translateY(-8px) rotate(0deg) scale(1.035);
+    box-shadow: 6px 16px 24px #533a2b55;
     z-index: 5;
 }
 
-.note.pink {
-    background: #ffd7e5;
+.note:active {
+    transform: translateY(-3px) scale(.98) rotate(0deg);
 }
 
-.note.blue {
-    background: #d5eaff;
-}
+.note.pink { background: #ffd7e5; }
+.note.blue { background: #d5eaff; }
+.note.yellow { background: #fff0b9; }
+.note.lavender { background: #e8ddff; }
+.note.mint { background: #d8f2dc; }
+.note.peach { background: #ffdfca; }
 
-.note.yellow {
-    background: #fff0b9;
-}
-
-.note.lavender {
-    background: #e8ddff;
-}
-
-.note.mint {
-    background: #d8f2dc;
-}
-
-.note.peach {
-    background: #ffdfca;
-}
+/* PAPER TEXTURE */
 
 .note::after {
     content: "";
@@ -248,12 +182,33 @@ h1 {
     inset: 0;
     pointer-events: none;
     opacity: .12;
+    z-index: 0;
     background-image: repeating-linear-gradient(
         0deg,
         transparent,
         transparent 3px,
         rgba(100,70,70,.12) 4px
     );
+}
+
+/* CORNER FOLD */
+
+.note .fold {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 27px 27px;
+    border-color: transparent transparent #ffffff80 transparent;
+    filter: drop-shadow(-2px -2px 2px #00000010);
+    transition: .35s ease;
+    z-index: 2;
+}
+
+.note:hover .fold {
+    border-width: 0 0 35px 35px;
 }
 
 /* PINS */
@@ -353,164 +308,266 @@ h1 {
     z-index: 1;
 }
 
-/* EMPTY STATE */
+/* LOADING AND EMPTY STATES */
 
-.empty-state {
+.loading,
+.empty-state,
+.error-state {
     grid-column: 1 / -1;
     text-align: center;
-    padding: 60px 15px;
     color: #fff3e9;
-}
-
-.empty-state .big-flower {
-    font-size: 42px;
-    margin-bottom: 15px;
-}
-
-.empty-state h2 {
     font-family: 'Kalam', cursive;
-    font-size: 25px;
-    font-weight: 400;
+    padding: 70px 15px;
+    font-size: 20px;
 }
 
-.empty-state p {
+.loading span,
+.empty-state span,
+.error-state span {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.empty-state p,
+.error-state p {
+    font-family: 'DM Sans', sans-serif;
     font-size: 12px;
     margin-top: 8px;
-    opacity: .85;
-}
-
-/* LOADING */
-
-.loading {
-    grid-column: 1 / -1;
-    color: #fff5ed;
-    text-align: center;
-    padding: 65px 10px;
-    font-family: 'Kalam', cursive;
-    font-size: 21px;
-}
-
-.loading span {
-    display: block;
-    font-size: 30px;
-    margin-bottom: 12px;
-    animation: float 1.5s infinite;
 }
 
 /* INFINITE SCROLL */
 
 .load-sentinel {
     width: 100%;
-    text-align: center;
-    padding: 35px 10px 15px;
-    color: #fff2e7;
-    font-family: 'Kalam', cursive;
-    font-size: 17px;
-}
-
-.load-sentinel span {
-    display: block;
-    font-size: 25px;
-    margin-bottom: 5px;
+    height: 20px;
+    position: relative;
+    z-index: 1;
 }
 
 .load-sentinel button {
-    margin-top: 10px;
-    padding: 8px 17px;
+    display: block;
+    margin: 10px auto;
+    padding: 9px 18px;
     border: none;
     border-radius: 20px;
     background: #fff0f6;
     color: #bd7895;
     cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
 }
 
-/* REFRESH */
+/* MODAL BACKDROP */
 
-.refresh {
-    display: block;
-    margin: 28px auto 0;
-    border: 1px solid #e8bfd0;
-    background: #fff;
-    color: #bd7895;
-    padding: 11px 21px;
-    border-radius: 30px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
+.note-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+
+    background: rgba(54, 35, 43, 0);
+    backdrop-filter: blur(0px);
+
+    visibility: hidden;
+    opacity: 0;
+
+    transition:
+        opacity .35s ease,
+        background .35s ease,
+        backdrop-filter .35s ease,
+        visibility .35s;
+}
+
+.note-overlay.active {
+    visibility: visible;
+    opacity: 1;
+    background: rgba(54, 35, 43, .58);
+    backdrop-filter: blur(7px);
+}
+
+/* ENLARGED PAPER */
+
+.note-expanded {
+    --paper-color: #ffd7e5;
+
+    position: relative;
+    width: min(490px, 90vw);
+    min-height: 340px;
+    max-height: 82vh;
+    overflow-y: auto;
+
+    padding: 55px 38px 45px;
+
+    background: var(--paper-color);
+    color: #71616a;
+
+    box-shadow:
+        0 30px 80px #00000050,
+        0 5px 15px #00000020;
+
+    transform: translateY(70px) rotate(-7deg) scale(.65);
+    opacity: 0;
+
+    transition:
+        transform .55s cubic-bezier(.16,1,.3,1),
+        opacity .3s ease;
+
+    transform-origin: center center;
+    scrollbar-width: thin;
+}
+
+.note-overlay.active .note-expanded {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+}
+
+.note-expanded::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .13;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(100,70,70,.12) 4px
+    );
+}
+
+/* EXPANDED PAPER FOLD */
+
+.note-expanded::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 48px 48px;
+    border-color: transparent transparent #ffffff90 transparent;
+    filter: drop-shadow(-3px -3px 3px #00000010);
+    transition: .5s;
+}
+
+.note-overlay.active .note-expanded::after {
+    border-width: 0 0 55px 55px;
+}
+
+.expanded-pin {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #ef9bb7 35%, #c95e84 80%);
+    box-shadow: 1px 3px 6px #51382c70;
+}
+
+.expanded-tape {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 90px;
+    height: 24px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: #ffffff85;
+}
+
+.expanded-title {
+    font-family: 'Kalam', cursive;
+    font-size: clamp(25px, 5vw, 33px);
+    line-height: 1.35;
+    color: #765b68;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.expanded-content {
+    font-family: 'Kalam', cursive;
+    font-size: clamp(17px, 3vw, 20px);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #796a70;
+    position: relative;
+    z-index: 1;
+}
+
+.expanded-date {
+    margin-top: 30px;
+    font-size: 11px;
+    color: #a58c95;
+    letter-spacing: .6px;
+    position: relative;
+    z-index: 1;
+}
+
+.close-note {
+    position: absolute;
+    top: 12px;
+    right: 13px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff80;
+    color: #956d7e;
+    font-size: 19px;
     cursor: pointer;
+    z-index: 5;
     transition: .25s;
 }
 
-.refresh:hover {
-    background: #fff0f6;
-    transform: translateY(-2px);
-}
-
-/* FOOTER */
-
-footer {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 0 20px 35px;
-    color: #b18d9d;
-    font-size: 12px;
-}
-
-footer span {
-    color: #e59bb7;
+.close-note:hover {
+    transform: rotate(90deg);
+    background: white;
 }
 
 /* ANIMATIONS */
 
-@keyframes appear {
+@keyframes paperAppear {
     from {
         opacity: 0;
-        transform: translateY(18px) rotate(var(--rotation));
+        transform: translateY(25px) rotate(var(--rotation)) scale(.94);
     }
     to {
         opacity: 1;
-        transform: translateY(0) rotate(var(--rotation));
+        transform: translateY(0) rotate(var(--rotation)) scale(1);
     }
 }
 
 /* TABLET */
 
 @media (max-width: 760px) {
-    header {
-        padding-top: 85px;
-    }
-
-    .back {
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-    }
-
-    .back:hover {
-        transform: translateX(-50%) translateY(-3px);
-    }
-
     .board-wrapper {
-        width: 96%;
+        width: 98%;
+        margin: 15px auto;
         padding: 5px;
     }
 
     .corkboard {
-        padding: 35px 18px 40px;
-        border-width: 7px;
+        padding: 55px 22px;
+        border-width: 8px;
+        min-height: calc(100vh - 30px);
     }
 
     .notes-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 35px 18px;
+        gap: 38px 20px;
     }
 
     .note {
-        min-height: 190px;
-        padding: 27px 15px 20px;
+        min-height: 195px;
+        padding: 28px 16px 22px;
     }
 
     .note-title {
@@ -524,22 +581,42 @@ footer span {
 
 /* MOBILE */
 
-@media (max-width: 420px) {
+@media (max-width: 450px) {
+    .back {
+        top: 12px;
+        left: 12px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .corkboard {
+        padding: 48px 18px;
+        border-width: 7px;
+    }
+
     .notes-grid {
         grid-template-columns: 1fr;
-        gap: 35px;
+        gap: 38px;
         padding: 0 12px;
     }
 
     .note {
-        min-height: 175px;
+        min-height: 180px;
         width: 100%;
     }
 
-    .board-label {
-        font-size: 15px;
+    .note-expanded {
+        width: 92vw;
+        min-height: 300px;
+        padding: 50px 25px 38px;
+    }
+
+    .note-overlay {
+        padding: 14px;
     }
 }
+
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -554,65 +631,40 @@ footer span {
 
 <body>
 
-<div class="decoration one">♡</div>
-<div class="decoration two">✿</div>
-<div class="decoration three">୨୧</div>
-
-<header>
-    <a href="index.html" class="back">← Back to the garden</a>
-
-    <div class="eyebrow">A little corner of happiness</div>
-
-    <h1>
-        Daily Words
-        <span class="header-heart">♡</span>
-    </h1>
-
-    <p class="subtitle">
-        Little words to keep, revisit, and remember.
-    </p>
-</header>
+<a href="index.html" class="back" aria-label="Back to garden">←</a>
 
 <main class="board-wrapper">
-
     <section class="corkboard">
-
-        <div class="board-label">
-            Words worth remembering
-        </div>
-
         <div class="notes-grid" id="notesGrid">
             <div class="loading">
                 <span>🌷</span>
-                Gathering your daily words...
+                Loading...
             </div>
         </div>
 
-        <div id="loadSentinel" class="load-sentinel">
-            <span>♡</span>
-            Gathering more memories...
-        </div>
-
+        <div id="loadSentinel" class="load-sentinel"></div>
     </section>
-
-    <button class="refresh" onclick="loadNotes()">
-        ↻ Refresh daily words
-    </button>
-
 </main>
 
-<footer>
-    Every little word deserves a place to stay <span>♡</span>
-</footer>
+<!-- ENLARGED NOTE VIEW -->
+
+<div class="note-overlay" id="noteOverlay" aria-hidden="true">
+    <article class="note-expanded" id="expandedNote">
+        <div class="expanded-pin"></div>
+        <div class="expanded-tape"></div>
+
+        <button class="close-note" id="closeNote" aria-label="Close note">×</button>
+
+        <h2 class="expanded-title" id="expandedTitle"></h2>
+        <p class="expanded-content" id="expandedContent"></p>
+        <div class="expanded-date" id="expandedDate"></div>
+    </article>
+</div>
 
 <script>
-
-/* ==========================================
-   SUPABASE CONNECTION
-========================================== */
+/* SUPABASE CONNECTION */
 
 const SUPABASE_URL = "https://jeakihgmptjymojjmcka.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_GAY0mRoneARwI6RcRKT2lg_PtEiItCZ";
 
 const client = window.supabase.createClient(
@@ -620,10 +672,7 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-
-/* ==========================================
-   SETTINGS
-========================================== */
+/* SETTINGS */
 
 const PAGE_SIZE = 20;
 
@@ -654,10 +703,16 @@ const rotations = [
     1.3
 ];
 
+const colorValues = {
+    pink: "#ffd7e5",
+    blue: "#d5eaff",
+    yellow: "#fff0b9",
+    lavender: "#e8ddff",
+    mint: "#d8f2dc",
+    peach: "#ffdfca"
+};
 
-/* ==========================================
-   PAGINATION STATE
-========================================== */
+/* PAGINATION */
 
 let currentOffset = 0;
 let isLoading = false;
@@ -665,23 +720,26 @@ let hasMore = true;
 let observer = null;
 let loadFailed = false;
 
-
-/* ==========================================
-   ELEMENTS
-========================================== */
+/* ELEMENTS */
 
 const grid = document.getElementById("notesGrid");
 const sentinel = document.getElementById("loadSentinel");
 
+const overlay = document.getElementById("noteOverlay");
+const expandedNote = document.getElementById("expandedNote");
 
-/* ==========================================
-   ESCAPE HTML
-========================================== */
+const expandedTitle = document.getElementById("expandedTitle");
+const expandedContent = document.getElementById("expandedContent");
+const expandedDate = document.getElementById("expandedDate");
+
+const closeButton = document.getElementById("closeNote");
+
+let previouslyFocused = null;
+
+/* ESCAPE HTML */
 
 function escapeHTML(value) {
-
     return String(value ?? "").replace(/[&<>"']/g, function(char) {
-
         return {
             "&": "&amp;",
             "<": "&lt;",
@@ -689,18 +747,12 @@ function escapeHTML(value) {
             '"': "&quot;",
             "'": "&#039;"
         }[char];
-
     });
-
 }
 
-
-/* ==========================================
-   FORMAT DATE
-========================================== */
+/* FORMAT DATE */
 
 function formatDate(date) {
-
     if (!date) return "";
 
     const parsed = new Date(date);
@@ -712,36 +764,36 @@ function formatDate(date) {
         day: "numeric",
         year: "numeric"
     });
-
 }
 
-
-/* ==========================================
-   CREATE DAILY WORD STICKY NOTE
-========================================== */
+/* CREATE NOTE */
 
 function createNote(note, index) {
-
     const color = colors[index % colors.length];
     const rotation = rotations[index % rotations.length];
     const flower = flowers[index % flowers.length];
 
-    // Prefer the date assigned to the Daily Word.
-    // Fall back to its creation date if needed.
     const displayDate = note.note_date || note.created_at;
 
     return `
-
         <article
             class="note ${color}"
             style="
                 --rotation: ${rotation}deg;
                 animation-delay: ${Math.min(index * 0.025, 0.4)}s;
             "
+            tabindex="0"
+            role="button"
+            aria-label="Open ${escapeHTML(note.title || "daily word")}"
+            data-title="${escapeHTML(note.title || "A little daily word ♡")}"
+            data-content="${escapeHTML(note.content || "")}"
+            data-date="${escapeHTML(formatDate(displayDate))}"
+            data-color="${color}"
+            data-flower="${flower}"
         >
-
             <div class="pin"></div>
             <div class="tape"></div>
+            <div class="fold"></div>
 
             <h2 class="note-title">
                 ${escapeHTML(note.title || "A little daily word ♡")}
@@ -753,66 +805,109 @@ function createNote(note, index) {
                 ${escapeHTML(formatDate(displayDate))}
             </div>
 
-            <div class="note-flower">
-                ${flower}
-            </div>
-
+            <div class="note-flower">${flower}</div>
         </article>
-
     `;
-
 }
 
+/* OPEN NOTE */
 
-/* ==========================================
-   UPDATE LOADING INDICATOR
-========================================== */
+function openNote(noteElement) {
+    if (overlay.classList.contains("active")) return;
+
+    previouslyFocused = document.activeElement;
+
+    const title = noteElement.dataset.title;
+    const content = noteElement.dataset.content;
+    const date = noteElement.dataset.date;
+    const color = noteElement.dataset.color;
+
+    expandedTitle.textContent = title;
+    expandedContent.textContent = content;
+    expandedDate.textContent = date;
+
+    expandedNote.style.setProperty(
+        "--paper-color",
+        colorValues[color] || colorValues.pink
+    );
+
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+
+    setTimeout(() => {
+        closeButton.focus();
+    }, 350);
+}
+
+/* CLOSE NOTE */
+
+function closeNoteView() {
+    if (!overlay.classList.contains("active")) return;
+
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
+
+    if (previouslyFocused && previouslyFocused.focus) {
+        previouslyFocused.focus();
+    }
+}
+
+/* CLICK INTERACTIONS */
+
+grid.addEventListener("click", function(event) {
+    const note = event.target.closest(".note");
+
+    if (note) {
+        openNote(note);
+    }
+});
+
+grid.addEventListener("keydown", function(event) {
+    const note = event.target.closest(".note");
+
+    if (!note) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openNote(note);
+    }
+});
+
+closeButton.addEventListener("click", closeNoteView);
+
+overlay.addEventListener("click", function(event) {
+    if (event.target === overlay) {
+        closeNoteView();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeNoteView();
+    }
+});
+
+/* LOADING STATE */
 
 function updateSentinel() {
-
     if (isLoading) {
-
-        sentinel.innerHTML = `
-            <span>🌷</span>
-            Gathering more daily words...
-        `;
-
+        sentinel.innerHTML = "";
     } else if (loadFailed) {
-
         sentinel.innerHTML = `
-            <span>🥺</span>
-            Couldn't load the next batch.
-            <br>
-            <button onclick="loadNextBatch()">
-                Try again ♡
-            </button>
+            <button onclick="loadNextBatch()">Try loading again ♡</button>
         `;
-
-    } else if (!hasMore) {
-
-        sentinel.innerHTML = `
-            <span>♡</span>
-            You've reached the beginning of our little collection.
-        `;
-
     } else {
-
-        sentinel.innerHTML = `
-            <span>✿</span>
-            Keep scrolling for more daily words...
-        `;
-
+        sentinel.innerHTML = "";
     }
-
 }
 
-
-/* ==========================================
-   LOAD NEXT BATCH FROM DAILY_NOTES
-========================================== */
+/* LOAD NEXT BATCH */
 
 async function loadNextBatch() {
-
     if (isLoading || !hasMore) return;
 
     isLoading = true;
@@ -821,186 +916,110 @@ async function loadNextBatch() {
     updateSentinel();
 
     try {
-
         const { data, error } = await client
-
             .from("daily_notes")
-
             .select("id,title,content,note_date,created_at")
-
             .eq("is_published", true)
-
             .order("note_date", {
                 ascending: false,
                 nullsFirst: false
             })
-
             .order("created_at", {
                 ascending: false
             })
-
             .order("id", {
                 ascending: false
             })
-
             .range(
                 currentOffset,
                 currentOffset + PAGE_SIZE - 1
             );
 
-
         if (error) throw error;
 
-
         if (!data || data.length === 0) {
-
             hasMore = false;
 
             if (currentOffset === 0) {
-
                 grid.innerHTML = `
-
                     <div class="empty-state">
-
-                        <div class="big-flower">🌷</div>
-
-                        <h2>No daily words just yet...</h2>
-
-                        <p>
-                            Once a Daily Word is published,
-                            it will find its place here ♡
-                        </p>
-
+                        <span>🌷</span>
+                        No daily words just yet ♡
+                        <p>Published words will appear here.</p>
                     </div>
-
                 `;
-
             }
 
             return;
-
         }
 
-
         const html = data.map((note, index) => {
-
             return createNote(note, currentOffset + index);
-
         }).join("");
-
 
         grid.insertAdjacentHTML("beforeend", html);
 
-
         currentOffset += data.length;
-
         hasMore = data.length === PAGE_SIZE;
 
-
     } catch (error) {
-
         console.error("Error loading daily words:", error);
 
         loadFailed = true;
 
+        if (currentOffset === 0) {
+            grid.innerHTML = `
+                <div class="error-state">
+                    <span>🥺</span>
+                    Couldn't load the notes.
+                    <p>Please try again.</p>
+                    <button onclick="loadNextBatch()">Retry ♡</button>
+                </div>
+            `;
+        }
+
     } finally {
-
         isLoading = false;
-
         updateSentinel();
 
-        // If the current batch doesn't fill the screen,
-        // continue fetching until the visitor can scroll.
         if (hasMore && !loadFailed) {
-
             requestAnimationFrame(() => {
-
                 const rect = sentinel.getBoundingClientRect();
 
                 if (rect.top < window.innerHeight + 350) {
                     loadNextBatch();
                 }
-
             });
-
         }
-
     }
-
 }
 
-
-/* ==========================================
-   INFINITE SCROLL
-========================================== */
+/* INFINITE SCROLL */
 
 function setupInfiniteScroll() {
-
     if (observer) {
         observer.disconnect();
     }
 
     observer = new IntersectionObserver(
-
         (entries) => {
-
             if (entries[0].isIntersecting) {
                 loadNextBatch();
             }
-
         },
-
         {
             root: null,
             rootMargin: "350px",
             threshold: 0
         }
-
     );
 
     observer.observe(sentinel);
-
 }
 
-
-/* ==========================================
-   REFRESH DAILY WORDS
-========================================== */
-
-async function loadNotes() {
-
-    if (isLoading) return;
-
-    currentOffset = 0;
-    isLoading = false;
-    hasMore = true;
-    loadFailed = false;
-
-    grid.innerHTML = `
-
-        <div class="loading">
-
-            <span>🌷</span>
-
-            Gathering your daily words...
-
-        </div>
-
-    `;
-
-    setupInfiniteScroll();
-
-    await loadNextBatch();
-
-}
-
-
-/* ==========================================
-   INITIALIZE
-========================================== */
+/* INITIALIZE */
 
 setupInfiniteScroll();
-
 loadNextBatch();
 
 </script>
