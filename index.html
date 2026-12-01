@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -446,13 +445,67 @@ button {
     margin-bottom: 18px;
 }
 
-.dedication {
+/* DAILY WORD — replaces the old dedication */
+
+.daily-word {
+    width: min(490px, 92%);
+    margin: 5px auto 25px;
+    padding: 22px 25px 19px;
+    position: relative;
+    background: #fffafc;
+    border: 1px solid #f0d7e2;
+    border-radius: 12px 4px 12px 4px;
+    box-shadow: 0 7px 20px #c58ca51c;
+    text-align: center;
+}
+
+.daily-word::before {
+    content: "♡";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 9px;
+    background: #fffafc;
+    color: #d99dbd;
+    font-size: 17px;
+}
+
+.daily-word-label {
+    color: #c28ba5;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    margin-bottom: 9px;
+}
+
+.daily-word h3 {
     font-family: 'DM Serif Display', serif;
-    font-style: italic;
-    color: #bd829e;
-    font-size: clamp(17px, 4vw, 21px);
-    margin-top: 5px;
-    margin-bottom: 25px;
+    font-size: clamp(20px, 4vw, 25px);
+    font-weight: normal;
+    line-height: 1.3;
+    color: #bd7897;
+    margin-bottom: 9px;
+}
+
+.daily-word p {
+    color: #806477;
+    font-size: 12px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.daily-word-date {
+    display: block;
+    margin-top: 13px;
+    color: #b18b9f;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+.daily-word[hidden] {
+    display: none;
 }
 
 /* TOP CONTROLS */
@@ -711,7 +764,6 @@ button {
         transition-duration: .01ms !important;
     }
 }
-
 
 /* LITTLE NOTES — THE SCRAPBOOK CORNER */
 
@@ -1236,9 +1288,14 @@ button {
             ✧ I can't give you bouquet rn but i hope you like this 😅 ♡
         </p>
 
-        <p class="dedication">
-            "After everything you've been through, I hope life is much kinder to you." ♡
-        </p>
+        <!-- DAILY WORD: loaded from the latest published Supabase entry -->
+
+        <section class="daily-word" id="dailyWord" hidden aria-live="polite">
+            <div class="daily-word-label">DAILY WORD ♡</div>
+            <h3 id="dailyWordTitle"></h3>
+            <p id="dailyWordContent"></p>
+            <span class="daily-word-date" id="dailyWordDate"></span>
+        </section>
 
         <button class="back-button" onclick="returnToEnvelope()">
             ← Back to the envelope
@@ -1306,12 +1363,13 @@ button {
         </span>
     </a>
 
-    <a href="#" class="menu-link"
-        onclick="comingSoon(event, 'Note of the Day')">
+    <!-- UPDATED: Note of the Day now opens sticky-notes.html -->
+
+    <a href="sticky-notes.html" class="menu-link" target="_blank" rel="noopener noreferrer" onclick="toggleMenu()">
         <span>☼</span>
         <span>
-            <strong>Note of the Day</strong>
-            <small>A little thought for each day — coming soon</small>
+            <strong>Daily Words</strong>
+            <small>A little collection of words to keep close</small>
         </span>
     </a>
 
@@ -1334,6 +1392,104 @@ button {
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL = 'https://jeakihgmptjymojjmcka.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_GAY0mRoneARwI6RcRKT2lg_PtEiItCZ';
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* LOAD DAILY WORD */
+
+async function loadDailyWord() {
+
+    const dailyWord = document.getElementById('dailyWord');
+    const titleElement = document.getElementById('dailyWordTitle');
+    const contentElement = document.getElementById('dailyWordContent');
+    const dateElement = document.getElementById('dailyWordDate');
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from('daily_notes')
+            .select('title, content, note_date, created_at')
+            .eq('is_published', true)
+            .order('note_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        // Keep the Daily Word hidden if there is no published entry.
+        if (!data) {
+            dailyWord.hidden = true;
+            return;
+        }
+
+        // Use textContent so database content is displayed safely as text.
+        titleElement.textContent = data.title || 'A little reminder ♡';
+        contentElement.textContent = data.content || '';
+
+        // Format the date without shifting date-only values across time zones.
+        const rawDate = data.note_date || data.created_at;
+
+        if (rawDate) {
+
+            const dateOnly = rawDate.split('T')[0];
+            const dateParts = dateOnly.split('-');
+
+            let formattedDate = '';
+
+            if (dateParts.length === 3) {
+
+                const localDate = new Date(
+                    Number(dateParts[0]),
+                    Number(dateParts[1]) - 1,
+                    Number(dateParts[2])
+                );
+
+                formattedDate = localDate.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+            } else {
+
+                formattedDate = rawDate;
+
+            }
+
+            dateElement.textContent = formattedDate;
+
+        } else {
+
+            dateElement.textContent = '';
+
+        }
+
+        dailyWord.hidden = false;
+
+    } catch (error) {
+
+        console.error('Could not load Daily Word:', error);
+        dailyWord.hidden = true;
+
+    }
+
+}
+
+/* LOAD THE DAILY WORD WHEN THE PAGE OPENS */
+
+loadDailyWord();
+
 
 /* ELEMENTS */
 
