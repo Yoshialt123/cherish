@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff6f7">
+<title>Little Notes ♡</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --pink: #fff5f6;
+    --blue: #7ca8d5;
+    --ink: #665b61;
+    --muted: #a99aa0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(circle at 15% 15%, #ffffff 0, transparent 30%),
+        linear-gradient(145deg, #fff8f8, #fff0f3);
+    color: var(--ink);
+    font-family: 'Quicksand', sans-serif;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #547fae;
+    outline-offset: 4px;
+}
+
+/* FLOATING DECORATIONS */
+
+.background-flower {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    color: #d9b8c3;
+    opacity: .3;
+    font-size: 22px;
+    animation: float 7s ease-in-out infinite;
+}
+
+.flower-one { top: 17%; left: 7%; }
+.flower-two { top: 68%; right: 8%; animation-delay: 2s; }
+.flower-three { bottom: 10%; left: 14%; animation-delay: 4s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-13px) rotate(12deg); }
+}
+
+/* PAGE */
+
+.notes-page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 850px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 65px 22px 60px;
+    text-align: center;
+    animation: appear .6s ease both;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.back-link {
+    display: inline-block;
+    padding: 9px 17px;
+    border: 1px solid #ecdce2;
+    border-radius: 30px;
+    background: rgba(255,255,255,.65);
+    color: #9a7f8d;
+    text-decoration: none;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.back-link:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+/* SCRAPBOOK HEADING */
+
+.scrapbook-heading {
+    margin: 30px 0;
+}
+
+.scrapbook-heading h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 7vw, 43px);
+    color: #98778b;
+    font-weight: normal;
+}
+
+.scrapbook-heading p {
+    margin-top: 8px;
+    color: #b29ca7;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.little-heart {
+    margin-top: 13px;
+    color: #c49eaf;
+    font-size: 17px;
+}
+
+/* SCRAPBOOK BOARD */
+
+.scrapbook-board {
+    position: relative;
+    padding: 28px 22px;
+    border: 1px solid rgba(226, 203, 209, .8);
+    border-radius: 23px;
+    background:
+        radial-gradient(#ead9df 1px, transparent 1px),
+        rgba(255, 252, 249, .75);
+    background-size: 17px 17px;
+    box-shadow: 0 12px 35px rgba(130, 94, 108, .07);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 23px;
+}
+
+/* STICKY NOTES */
+
+.sticky-note {
+    --note-bg: #f8e3e9;
+
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 205px;
+    padding: 27px 20px 20px;
+
+    border: none;
+    border-radius: 3px 3px 2px 2px;
+    background: var(--note-bg);
+
+    box-shadow: 2px 7px 13px rgba(91, 72, 79, .12);
+
+    text-align: left;
+    cursor: pointer;
+
+    transform: rotate(-2deg);
+    transition: transform .3s ease, box-shadow .3s ease;
+
+    color: #71636a;
+    overflow: visible;
+
+    animation: noteAppear .55s ease both;
+}
+
+@keyframes noteAppear {
+    from {
+        opacity: 0;
+        transform: translateY(18px) rotate(-2deg);
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.sticky-note:nth-child(2) {
+    transform: rotate(2.4deg);
+}
+
+.sticky-note:nth-child(3) {
+    transform: rotate(1.5deg);
+}
+
+.sticky-note:nth-child(4) {
+    transform: rotate(-2.5deg);
+}
+
+.sticky-note:hover {
+    transform: translateY(-7px) rotate(0) scale(1.025);
+    box-shadow: 3px 14px 22px rgba(91, 72, 79, .16);
+    z-index: 2;
+}
+
+.sticky-note.pink {
+    --note-bg: #f8e0e8;
+}
+
+.sticky-note.cream {
+    --note-bg: #f8f0d9;
+}
+
+.sticky-note.lavender {
+    --note-bg: #ece5f5;
+}
+
+.sticky-note.sage {
+    --note-bg: #e4eee1;
+}
+
+/* FOLDED PAPER CORNER */
+
+.sticky-note::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 23px;
+    height: 23px;
+
+    background: linear-gradient(
+        135deg,
+        transparent 49%,
+        rgba(110,90,100,.12) 50%,
+        rgba(255,255,255,.65) 100%
+    );
+
+    pointer-events: none;
+}
+
+/* TAPE */
+
+.scrapbook-tape {
+    position: absolute;
+    width: 66px;
+    height: 17px;
+    top: -7px;
+    left: 50%;
+
+    transform: translateX(-50%) rotate(-3deg);
+
+    background: rgba(255,255,255,.48);
+    box-shadow: 0 1px 3px rgba(100,80,90,.06);
+    pointer-events: none;
+}
+
+/* NOTE CONTENT */
+
+.note-decoration {
+    display: block;
+    margin-bottom: 15px;
+    color: #b68c9d;
+    font-size: 23px;
+}
+
+.sticky-note h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 1.3;
+    margin-bottom: 11px;
+    color: #816c78;
+    overflow-wrap: anywhere;
+}
+
+.sticky-note p {
+    font-size: 11px;
+    line-height: 1.8;
+    color: #877981;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sticky-note time {
+    display: block;
+    margin-top: 19px;
+    font-size: 9px;
+    color: #aa98a0;
+    letter-spacing: .5px;
+}
+
+/* EMPTY / LOADING STATE */
+
+.notes-state {
+    grid-column: 1 / -1;
+    padding: 35px 18px;
+    border: 1px dashed #e7d2da;
+    border-radius: 14px;
+    background: rgba(255,255,255,.45);
+    color: #a994a0;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.notes-refresh {
+    margin-top: 17px;
+    padding: 9px 16px;
+    border: 1px solid #ecdce2;
+    border-radius: 30px;
+    background: rgba(255,255,255,.7);
+    color: #9a7f8d;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.notes-refresh:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+
+.scrapbook-footer {
+    margin-top: 25px;
+    color: #ae9aa4;
+    font-size: 11px;
+    letter-spacing: .5px;
+}
+
+.note-back {
+    margin-top: 22px;
+    padding: 10px 18px;
+    border: 1px solid #ecdce2;
+    border-radius: 30px;
+    background: rgba(255,255,255,.65);
+    color: #9a7f8d;
+    cursor: pointer;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.note-back:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+/* EXPANDED NOTE MODAL */
+
+.note-modal {
+    position: fixed;
+    inset: 0;
+
+    display: none;
+    place-items: center;
+
+    padding: 25px;
+
+    background: rgba(67, 53, 62, .34);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    z-index: 200;
+    opacity: 0;
+}
+
+.note-modal.active {
+    display: grid;
+    opacity: 1;
+    animation: modalFade .3s ease forwards;
+}
+
+@keyframes modalFade {
+    to { opacity: 1; }
+}
+
+.note-paper {
+    position: relative;
+    width: min(430px, 94vw);
+    min-height: 310px;
+    padding: 65px 38px 42px;
+
+    background: #fffaf0;
+    box-shadow: 0 25px 70px rgba(45, 34, 41, .23);
+
+    transform: translateY(35px) scale(.82) rotate(-3deg);
+    opacity: 0;
+
+    transition:
+        transform .45s cubic-bezier(.2,.8,.2,1),
+        opacity .35s ease;
+
+    text-align: left;
+}
+
+.note-modal.active .note-paper {
+    transform: translateY(0) scale(1) rotate(0);
+    opacity: 1;
+}
+
+.note-paper::before {
+    content: "♡";
+    position: absolute;
+    top: 23px;
+    left: 37px;
+    font-size: 22px;
+    color: #c99bad;
+}
+
+.note-paper::after {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    border: 1px dashed rgba(194, 158, 170, .35);
+    pointer-events: none;
+}
+
+.note-paper h2 {
+    position: relative;
+    z-index: 1;
+
+    font-family: 'DM Serif Display', serif;
+    font-size: 29px;
+    font-weight: normal;
+    color: #927487;
+    margin-bottom: 20px;
+
+    overflow-wrap: anywhere;
+}
+
+.note-paper p {
+    position: relative;
+    z-index: 1;
+
+    font-size: 14px;
+    line-height: 2;
+    color: #75666e;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note-paper time {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    margin-top: 30px;
+
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #b19ba5;
+}
+
+.note-close {
+    position: absolute;
+    z-index: 3;
+    top: 17px;
+    right: 19px;
+
+    width: 31px;
+    height: 31px;
+
+    border: none;
+    border-radius: 50%;
+    background: #f5e7e9;
+    color: #9d7e8d;
+
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.note-modal.closing {
+    display: grid;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.note-modal.closing .note-paper {
+    transform: translateY(35px) scale(.82) rotate(-3deg);
+    opacity: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 540px) {
+    .notes-page {
+        padding: 45px 17px;
+    }
+
+    .scrapbook-board {
+        padding: 22px 14px;
+        gap: 22px 13px;
+    }
+
+    .sticky-note {
+        min-height: 190px;
+        padding: 24px 13px 16px;
+    }
+
+    .sticky-note h3 {
+        font-size: 17px;
+    }
+
+    .sticky-note p {
+        font-size: 10px;
+    }
+
+    .sticky-note time {
+        margin-top: 14px;
+    }
+
+    .note-paper {
+        min-height: 280px;
+        padding: 62px 29px 35px;
+    }
+
+    .note-paper h2 {
+        font-size: 25px;
+    }
+
+    .note-paper p {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 350px) {
+    .scrapbook-board {
+        gap: 18px 10px;
+        padding: 19px 10px;
+    }
+
+    .sticky-note {
+        min-height: 185px;
+        padding: 22px 10px 14px;
+    }
+
+    .sticky-note h3 {
+        font-size: 15px;
+    }
+
+    .sticky-note p {
+        font-size: 9px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-flower flower-one">✿</div>
+<div class="background-flower flower-two">♡</div>
+<div class="background-flower flower-three">❀</div>
+
+<main class="notes-page">
+
+    <a href="cherish.html" class="back-link">
+        ← Back to the garden
+    </a>
+
+    <div class="scrapbook-heading">
+        <h1>Little Notes ♡</h1>
+        <p>LITTLE THOUGHTS, KEPT CLOSE</p>
+        <div class="little-heart">୨୧ ♡ ✿</div>
+    </div>
+
+    <div class="scrapbook-board" id="scrapbookBoard">
+        <div class="notes-state">
+            Gathering the little notes for you... ♡
+        </div>
+    </div>
+
+    <button class="notes-refresh" onclick="loadStickyNotes()" type="button">
+        ↻ Refresh notes
+    </button>
+
+    <p class="scrapbook-footer">
+        A little collection of thoughts ♡
+    </p>
+
+    <a href="cherish.html" class="note-back">
+        ← Back to the garden
+    </a>
+
+</main>
+
+<!-- EXPANDED NOTE MODAL -->
+
+<div class="note-modal" id="noteModal" onclick="closeNote()">
+
+    <article class="note-paper" onclick="event.stopPropagation()">
+
+        <button
+            class="note-close"
+            onclick="closeNote()"
+            aria-label="Close note"
+            type="button"
+        >×</button>
+
+        <h2 id="expandedNoteTitle"></h2>
+
+        <p id="expandedNoteMessage"></p>
+
+        <time id="expandedNoteDate"></time>
+
+    </article>
+
+</div>
+
+<script>
+/* =================================
+   SUPABASE CONFIGURATION
+================================= */
+
+const SUPABASE_URL = "https://jeakihgmptjymojjmcka.supabase.co";
+
+const SUPABASE_ANON_KEY =
+    "sb_publishable_GAY0mRoneARwI6RcRKT2lg_PtEiItCZ";
+
+let supabaseClient = null;
+let littleNotes = [];
+
+const noteColors = [
+    "pink",
+    "cream",
+    "lavender",
+    "sage"
+];
+
+const noteDecorations = [
+    "♡",
+    "☼",
+    "✿",
+    "୨୧"
+];
+
+/* =================================
+   ELEMENTS
+================================= */
+
+const scrapbookBoard =
+    document.getElementById("scrapbookBoard");
+
+const noteModal =
+    document.getElementById("noteModal");
+
+const expandedNoteTitle =
+    document.getElementById("expandedNoteTitle");
+
+const expandedNoteMessage =
+    document.getElementById("expandedNoteMessage");
+
+const expandedNoteDate =
+    document.getElementById("expandedNoteDate");
+
+/* =================================
+   DATE FORMAT
+================================= */
+
+function formatDate(value) {
+    if (!value) return "A little note ♡";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "A little note ♡";
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    }).format(date);
+}
+
+/* =================================
+   CREATE NOTE CARD
+================================= */
+
+function createNoteCard(note, index) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+
+    button.className =
+        "sticky-note " +
+        noteColors[index % noteColors.length];
+
+    button.style.animationDelay =
+        `${Math.min(index * 0.08, 0.5)}s`;
+
+    const tape = document.createElement("span");
+    tape.className = "scrapbook-tape";
+
+    const decoration = document.createElement("span");
+    decoration.className = "note-decoration";
+    decoration.textContent =
+        noteDecorations[index % noteDecorations.length];
+
+    const title = document.createElement("h3");
+    title.textContent = note.title || "A little note ♡";
+
+    const message = document.createElement("p");
+    message.textContent = note.content || "";
+
+    const date = document.createElement("time");
+    date.textContent = formatDate(note.created_at);
+
+    button.append(
+        tape,
+        decoration,
+        title,
+        message,
+        date
+    );
+
+    button.addEventListener("click", () => {
+        openNote(index);
+    });
+
+    return button;
+}
+
+/* =================================
+   RENDER NOTES
+================================= */
+
+function renderNotes(rows) {
+
+    scrapbookBoard.replaceChildren();
+
+    if (!rows.length) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "notes-state";
+
+        empty.innerHTML =
+            "There are no little notes here just yet. ♡<br>" +
+            "The garden is waiting for its first message.";
+
+        scrapbookBoard.appendChild(empty);
+
+        return;
+    }
+
+    rows.forEach((note, index) => {
+
+        const card = createNoteCard(note, index);
+
+        scrapbookBoard.appendChild(card);
+
+    });
+}
+
+/* =================================
+   LOAD NOTES FROM SUPABASE
+================================= */
+
+async function loadStickyNotes() {
+
+    scrapbookBoard.innerHTML = `
+        <div class="notes-state">
+            Gathering the little notes for you... ♡
+        </div>
+    `;
+
+    try {
+
+        if (!window.supabase?.createClient) {
+            throw new Error("Supabase library unavailable.");
+        }
+
+        if (!supabaseClient) {
+
+            supabaseClient = window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            );
+
+        }
+
+        const { data, error } = await supabaseClient
+            .from("sticky_notes")
+            .select("id,title,content,created_at")
+            .eq("is_published", true)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        littleNotes = data || [];
+
+        renderNotes(littleNotes);
+
+    } catch (error) {
+
+        console.error("Little Notes loading error:", error);
+
+        scrapbookBoard.innerHTML = `
+            <div class="notes-state">
+                The little notes couldn't be reached right now. ♡
+                <br>
+                Please check your connection and try again.
+            </div>
+        `;
+
+    }
+
+}
+
+/* =================================
+   OPEN NOTE
+================================= */
+
+function openNote(index) {
+
+    const note = littleNotes[index];
+
+    if (!note) return;
+
+    expandedNoteTitle.textContent =
+        note.title || "A little note ♡";
+
+    expandedNoteMessage.textContent =
+        note.content || "";
+
+    expandedNoteDate.textContent =
+        "✧ " + formatDate(note.created_at);
+
+    noteModal.classList.remove("closing");
+    noteModal.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+
+}
+
+/* =================================
+   CLOSE NOTE
+================================= */
+
+function closeNote() {
+
+    if (!noteModal.classList.contains("active")) {
+        return;
+    }
+
+    noteModal.classList.add("closing");
+    noteModal.classList.remove("active");
+
+    setTimeout(() => {
+
+        noteModal.classList.remove("closing");
+
+        document.body.style.overflow = "";
+
+    }, 450);
+
+}
+
+/* =================================
+   KEYBOARD SUPPORT
+================================= */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        closeNote();
+    }
+
+});
+
+/* =================================
+   INITIALIZE
+================================= */
+
+loadStickyNotes();
+
+</script>
+
+</body>
+</html>
