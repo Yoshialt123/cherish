@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
@@ -709,6 +711,207 @@ button {
         transition-duration: .01ms !important;
     }
 }
+
+
+/* LITTLE NOTES — THE SCRAPBOOK CORNER */
+
+.little-notes-section {
+    width: min(850px, 100%);
+    margin: 64px auto 34px;
+    padding: 34px clamp(14px, 3vw, 28px) 30px;
+    border-top: 1px solid #eacbd9;
+    scroll-margin-top: 28px;
+}
+
+.notes-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: normal;
+    color: #bd7897;
+    margin-bottom: 7px;
+}
+
+.notes-intro {
+    color: #a77b91;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0 auto 26px;
+    max-width: 440px;
+}
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+    text-align: left;
+}
+
+.sticky-note {
+    --note-bg: #fff8d9;
+    --note-tilt: -1.4deg;
+    position: relative;
+    min-height: 190px;
+    padding: 25px 23px 20px;
+    border: 1px solid #eadfc8;
+    border-radius: 3px 3px 12px 3px;
+    background: var(--note-bg);
+    box-shadow: 0 9px 20px #98778a20, 0 2px 5px #98778a12;
+    transform: rotate(var(--note-tilt)) translateY(16px);
+    opacity: 0;
+    transition: transform .65s cubic-bezier(.2,.8,.2,1),
+                opacity .65s ease,
+                box-shadow .3s ease;
+    overflow-wrap: anywhere;
+}
+
+.sticky-note:nth-child(4n + 2) {
+    --note-bg: #eaf3ff;
+    --note-tilt: 1.2deg;
+    border-color: #d5e3f2;
+    margin-top: 13px;
+}
+
+.sticky-note:nth-child(4n + 3) {
+    --note-bg: #fce8f0;
+    --note-tilt: 1.5deg;
+    border-color: #f0d4e0;
+    margin-top: -5px;
+}
+
+.sticky-note:nth-child(4n + 4) {
+    --note-bg: #f4edff;
+    --note-tilt: -1deg;
+    border-color: #e2d8ef;
+    margin-top: 11px;
+}
+
+.sticky-note.in-view {
+    opacity: 1;
+    transform: rotate(var(--note-tilt)) translateY(0);
+}
+
+.sticky-note.in-view:hover,
+.sticky-note.in-view:focus-within {
+    transform: rotate(0deg) translateY(-7px) scale(1.015);
+    box-shadow: 0 18px 30px #98778a2b, 0 4px 9px #98778a14;
+}
+
+.sticky-note::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 42px;
+    height: 11px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: #ffffff8c;
+    border: 1px solid #ffffff70;
+    box-shadow: 0 1px 3px #8d74801a;
+}
+
+.sticky-note h3 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: normal;
+    font-size: 22px;
+    line-height: 1.25;
+    color: #a96f8a;
+    margin: 3px 0 12px;
+}
+
+.sticky-note p {
+    color: #806b79;
+    font-size: 12px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+}
+
+.note-created {
+    display: block;
+    margin-top: 19px;
+    padding-top: 10px;
+    border-top: 1px dashed #c9aeba;
+    color: #a17d91;
+    font-size: 10px;
+    letter-spacing: .25px;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(7px);
+    transition: opacity .55s ease .18s, transform .55s ease .18s;
+}
+
+.sticky-note.in-view .note-created {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.notes-state {
+    grid-column: 1 / -1;
+    padding: 25px 18px;
+    border: 1px dashed #e5c8d6;
+    border-radius: 16px;
+    color: #a77b91;
+    background: #fffafcaa;
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.notes-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 17px;
+    padding: 9px 15px;
+    border: 1px solid #efd5e1;
+    border-radius: 22px;
+    background: #fffafc;
+    color: #bd7897;
+    font-size: 11px;
+    box-shadow: 0 3px 10px #c58ca51a;
+    transition: .25s ease;
+}
+
+.notes-refresh:hover {
+    transform: translateY(-2px);
+    background: white;
+}
+
+.notes-footnote {
+    margin-top: 24px;
+    color: #b18b9f;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+@media(max-width:560px) {
+    .little-notes-section {
+        margin-top: 46px;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    .notes-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        max-width: 390px;
+        margin: 0 auto;
+    }
+    .sticky-note,
+    .sticky-note:nth-child(n) {
+        min-height: 165px;
+        margin-top: 0;
+        padding: 24px 21px 18px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .sticky-note,
+    .note-created {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
 </style>
 </head>
 
@@ -1095,12 +1298,11 @@ button {
         </span>
     </a>
 
-    <a href="#" class="menu-link"
-        onclick="comingSoon(event, 'Little Notes')">
+    <a href="little-notes.html" class="menu-link" target="_blank" rel="noopener noreferrer" onclick="toggleMenu()">
         <span>♡</span>
         <span>
             <strong>Little Notes</strong>
-            <small>Letters to keep close — coming soon</small>
+            <small>Letters and little things to keep close</small>
         </span>
     </a>
 
