@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#fff0f6">
-<title>Little Reminders ♡</title>
+<title>Daily Words ♡</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,7 @@ body {
     overflow-x: hidden;
 }
 
-/* BACKGROUND DECORATIONS */
+/* DECORATIONS */
 
 .decoration {
     position: fixed;
@@ -162,9 +162,11 @@ h1 {
             transparent 6px
         ),
         linear-gradient(135deg, #bd8963, #a87550);
+
     box-shadow:
         0 15px 35px #8c5d4730,
         inset 0 0 18px #74482e40;
+
     overflow: hidden;
 }
 
@@ -178,7 +180,6 @@ h1 {
     font-size: 17px;
     transform: rotate(-1deg);
     box-shadow: 2px 4px 8px #633d2c35;
-    position: relative;
 }
 
 .board-label::before,
@@ -202,12 +203,10 @@ h1 {
 .note {
     position: relative;
     min-height: 205px;
-    padding: 30px 22px 23px;
+    padding: 30px 22px 25px;
     color: #71616a;
     box-shadow: 3px 8px 13px #533a2b35;
-    transition:
-        transform .3s ease,
-        box-shadow .3s ease;
+    transition: transform .3s ease, box-shadow .3s ease;
     animation: appear .6s ease both;
     transform: rotate(var(--rotation));
     overflow-wrap: anywhere;
@@ -311,7 +310,7 @@ h1 {
     background: #f5c6d7b8;
 }
 
-/* NOTE TEXT */
+/* NOTE CONTENT */
 
 .note-title {
     font-family: 'Kalam', cursive;
@@ -407,9 +406,6 @@ h1 {
     color: #fff2e7;
     font-family: 'Kalam', cursive;
     font-size: 17px;
-    grid-column: 1 / -1;
-    position: relative;
-    z-index: 1;
 }
 
 .load-sentinel span {
@@ -473,7 +469,6 @@ footer span {
         opacity: 0;
         transform: translateY(18px) rotate(var(--rotation));
     }
-
     to {
         opacity: 1;
         transform: translateY(0) rotate(var(--rotation));
@@ -527,7 +522,7 @@ footer span {
     }
 }
 
-/* SMALL MOBILE */
+/* MOBILE */
 
 @media (max-width: 420px) {
     .notes-grid {
@@ -569,12 +564,12 @@ footer span {
     <div class="eyebrow">A little corner of happiness</div>
 
     <h1>
-        Little Reminders
+        Daily Words
         <span class="header-heart">♡</span>
     </h1>
 
     <p class="subtitle">
-        Little thoughts, little memories, and little things worth keeping.
+        Little words to keep, revisit, and remember.
     </p>
 </header>
 
@@ -583,31 +578,31 @@ footer span {
     <section class="corkboard">
 
         <div class="board-label">
-            A little something for you
+            Words worth remembering
         </div>
 
         <div class="notes-grid" id="notesGrid">
             <div class="loading">
                 <span>🌷</span>
-                Gathering your little notes...
+                Gathering your daily words...
             </div>
         </div>
 
         <div id="loadSentinel" class="load-sentinel">
             <span>♡</span>
-            Gathering more little memories...
+            Gathering more memories...
         </div>
 
     </section>
 
     <button class="refresh" onclick="loadNotes()">
-        ↻ Refresh little notes
+        ↻ Refresh daily words
     </button>
 
 </main>
 
 <footer>
-    Made with a little love <span>♡</span> just for you
+    Every little word deserves a place to stay <span>♡</span>
 </footer>
 
 <script>
@@ -668,6 +663,7 @@ let currentOffset = 0;
 let isLoading = false;
 let hasMore = true;
 let observer = null;
+let loadFailed = false;
 
 
 /* ==========================================
@@ -675,7 +671,6 @@ let observer = null;
 ========================================== */
 
 const grid = document.getElementById("notesGrid");
-
 const sentinel = document.getElementById("loadSentinel");
 
 
@@ -722,16 +717,18 @@ function formatDate(date) {
 
 
 /* ==========================================
-   CREATE STICKY NOTE
+   CREATE DAILY WORD STICKY NOTE
 ========================================== */
 
 function createNote(note, index) {
 
     const color = colors[index % colors.length];
-
     const rotation = rotations[index % rotations.length];
-
     const flower = flowers[index % flowers.length];
+
+    // Prefer the date assigned to the Daily Word.
+    // Fall back to its creation date if needed.
+    const displayDate = note.note_date || note.created_at;
 
     return `
 
@@ -744,17 +741,16 @@ function createNote(note, index) {
         >
 
             <div class="pin"></div>
-
             <div class="tape"></div>
 
             <h2 class="note-title">
-                ${escapeHTML(note.title || "A little reminder ♡")}
+                ${escapeHTML(note.title || "A little daily word ♡")}
             </h2>
 
             <p class="note-content">${escapeHTML(note.content || "")}</p>
 
             <div class="note-date">
-                ${escapeHTML(formatDate(note.created_at))}
+                ${escapeHTML(formatDate(displayDate))}
             </div>
 
             <div class="note-flower">
@@ -778,21 +774,32 @@ function updateSentinel() {
 
         sentinel.innerHTML = `
             <span>🌷</span>
-            Gathering more little memories...
+            Gathering more daily words...
+        `;
+
+    } else if (loadFailed) {
+
+        sentinel.innerHTML = `
+            <span>🥺</span>
+            Couldn't load the next batch.
+            <br>
+            <button onclick="loadNextBatch()">
+                Try again ♡
+            </button>
         `;
 
     } else if (!hasMore) {
 
         sentinel.innerHTML = `
             <span>♡</span>
-            You've reached the end of this little garden.
+            You've reached the beginning of our little collection.
         `;
 
     } else {
 
         sentinel.innerHTML = `
             <span>✿</span>
-            Keep scrolling for more little notes...
+            Keep scrolling for more daily words...
         `;
 
     }
@@ -801,7 +808,7 @@ function updateSentinel() {
 
 
 /* ==========================================
-   LOAD NEXT BATCH
+   LOAD NEXT BATCH FROM DAILY_NOTES
 ========================================== */
 
 async function loadNextBatch() {
@@ -809,6 +816,7 @@ async function loadNextBatch() {
     if (isLoading || !hasMore) return;
 
     isLoading = true;
+    loadFailed = false;
 
     updateSentinel();
 
@@ -816,15 +824,24 @@ async function loadNextBatch() {
 
         const { data, error } = await client
 
-            .from("sticky_notes")
+            .from("daily_notes")
 
-            .select("id,title,content,created_at")
+            .select("id,title,content,note_date,created_at")
 
             .eq("is_published", true)
 
-            .order("created_at", { ascending: false })
+            .order("note_date", {
+                ascending: false,
+                nullsFirst: false
+            })
 
-            .order("id", { ascending: false })
+            .order("created_at", {
+                ascending: false
+            })
+
+            .order("id", {
+                ascending: false
+            })
 
             .range(
                 currentOffset,
@@ -845,16 +862,13 @@ async function loadNextBatch() {
 
                     <div class="empty-state">
 
-                        <div class="big-flower">
-                            🌷
-                        </div>
+                        <div class="big-flower">🌷</div>
 
-                        <h2>
-                            No little notes just yet...
-                        </h2>
+                        <h2>No daily words just yet...</h2>
 
                         <p>
-                            Maybe something lovely will appear here soon ♡
+                            Once a Daily Word is published,
+                            it will find its place here ♡
                         </p>
 
                     </div>
@@ -880,33 +894,36 @@ async function loadNextBatch() {
 
         currentOffset += data.length;
 
-
         hasMore = data.length === PAGE_SIZE;
 
 
     } catch (error) {
 
-        console.error("Error loading sticky notes:", error);
+        console.error("Error loading daily words:", error);
 
-        sentinel.innerHTML = `
-
-            <span>🥺</span>
-
-            Couldn't load more notes.
-
-            <br>
-
-            <button onclick="loadNextBatch()">
-                Try again ♡
-            </button>
-
-        `;
+        loadFailed = true;
 
     } finally {
 
         isLoading = false;
 
         updateSentinel();
+
+        // If the current batch doesn't fill the screen,
+        // continue fetching until the visitor can scroll.
+        if (hasMore && !loadFailed) {
+
+            requestAnimationFrame(() => {
+
+                const rect = sentinel.getBoundingClientRect();
+
+                if (rect.top < window.innerHeight + 350) {
+                    loadNextBatch();
+                }
+
+            });
+
+        }
 
     }
 
@@ -920,9 +937,7 @@ async function loadNextBatch() {
 function setupInfiniteScroll() {
 
     if (observer) {
-
         observer.disconnect();
-
     }
 
     observer = new IntersectionObserver(
@@ -930,9 +945,7 @@ function setupInfiniteScroll() {
         (entries) => {
 
             if (entries[0].isIntersecting) {
-
                 loadNextBatch();
-
             }
 
         },
@@ -951,17 +964,17 @@ function setupInfiniteScroll() {
 
 
 /* ==========================================
-   REFRESH NOTES
+   REFRESH DAILY WORDS
 ========================================== */
 
 async function loadNotes() {
 
+    if (isLoading) return;
+
     currentOffset = 0;
-
     isLoading = false;
-
     hasMore = true;
-
+    loadFailed = false;
 
     grid.innerHTML = `
 
@@ -969,12 +982,11 @@ async function loadNotes() {
 
             <span>🌷</span>
 
-            Gathering your little notes...
+            Gathering your daily words...
 
         </div>
 
     `;
-
 
     setupInfiniteScroll();
 
